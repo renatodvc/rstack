@@ -33,7 +33,6 @@ A session ID (a UUID). If the user gave none, ask for it. `/status` in the block
    ```
 
 3. **Read the source transcript.**
-   - Restricted: `grep '"type":"session-owner"' "$FOUND" | grep -c '"restricted"'`. A non-zero count means the session opens only under the organization that started it. Stop and tell the user it cannot move.
    - The working directory: the `cwd` whose encoded form is `$FOLDER`. Later records follow the session's `cd`s, so do not take the last `cwd`.
 
      ```sh
@@ -44,7 +43,13 @@ A session ID (a UUID). If the user gave none, ask for it. `/status` in the block
    - What was in progress: the last `lastPrompt` (`jq -r 'select(.type == "last-prompt") | .lastPrompt' "$FOUND" | tail -1`) and the last assistant text.
    - Tools the session used that this account may lack: MCP servers (`mcp__<server>__` names) and skills it invoked. Compare them with `claude mcp list` and `$CFG/skills`.
 
-4. **Check the target.** The target is `$CFG/projects/$FOLDER`: every account on this machine encodes the same working directory the same way. If `<id>.jsonl` is already there and is newer than `$FOUND`, stop and ask. It may hold work done here after an earlier move.
+4. **Check the target.** The target is `$CFG/projects/$FOLDER`: every account on this machine encodes the same working directory the same way. If `<id>.jsonl` is already there, the session was moved here before. Work done here after that move is not in that file: it is in a copy with a new session ID. Look for that copy:
+
+   ```sh
+   grep -l '"forkedFrom":{"sessionId":"<id>"' "$CFG/projects/$FOLDER"/*.jsonl | xargs -r ls -t
+   ```
+
+   If one is listed, stop. Its file name is the new session ID, so give the user only the resume command from step 6, with that ID. If none is listed, the earlier copy was never continued here, so carry on and copy over it.
 
 5. **Copy.** A sandbox may deny writes to this account's own `projects/` and `file-history/`. This write is the purpose of the skill, so run it with the sandbox off. If that is refused, print the commands for the user to run in a terminal instead.
 
@@ -65,7 +70,7 @@ A session ID (a UUID). If the user gave none, ask for it. `/status` in the block
      cd "<working directory>" && CLAUDE_CONFIG_DIR=<this config folder> claude --resume <id>
      ```
 
-   - A warning about the first message. Claude Code sees that the session belongs to another account, holds the message, and offers `Exit Claude Code`, `Change login` and `Copy to <account> and continue`. Choose `Copy to <account> and continue`. `Change login` signs this config folder in again, possibly as the rate-limited account.
+   - A warning about the menu that opens with the session. Before the user types anything, Claude Code says the session belongs to another account and offers `Exit Claude Code`, `Change login` and `Copy to <account> and continue`. Choose `Copy to <account> and continue`. `Change login` signs this config folder in again, possibly as the rate-limited account. A confirmation follows with `Go Back` selected, so choose `Continue`. Claude Code then continues in a copy of the session with a new session ID, which `/status` shows. Any later move needs that new ID.
    - A first message to send, written from step 3. It says the session moved from another account after a rate limit, and what was in progress. It names any MCP server or skill from step 3 that this account lacks. It says that paths under `<source config>` belong to the old account, so the session must not write there. It says to check the state of anything that was mid-way, then continue.
 
 ## What does not move
