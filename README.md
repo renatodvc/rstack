@@ -3,7 +3,6 @@
 This repository is a Claude Code plugin that holds the skills and prompt preferences I use in my day-to-day with Claude Code.
 
 - `skills/` holds one directory per skill, and the plugin loads them all.
-- `workflows/` holds one script per workflow, run as `rstack:<name>` (for example `rstack:full-review`).
 
 ## Skills
 
@@ -36,7 +35,7 @@ In Claude Code:
 /plugin install rstack@rstack
 ```
 
-Claude Code clones the repository into `~/.claude/plugins/cache/`. Nothing is written anywhere else. The plugin brings the skills and the workflows.
+Claude Code clones the repository into `~/.claude/plugins/cache/`. Nothing is written anywhere else. The plugin brings the skills.
 
 To work on the plugin from a local clone, point the marketplace at the clone instead:
 
