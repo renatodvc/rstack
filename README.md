@@ -20,6 +20,7 @@ Skills marked manual only set `disable-model-invocation: true`. The model never 
 | `high-signal-mode` | Keeps messages minimal for the rest of the session, calling out the decisions, actions, and facts the user must not miss. | ❌ |
 | `independent-review` | Reviews finished work with fresh subagents that never saw the conversation, then verifies the findings with another fresh subagent, reporting only and fixing nothing. | ❌ |
 | `move-session` | Copies a session from another Claude account's config folder into this one, so a rate-limited session can resume here. | ❌ |
+| `panel` | Runs a mediated panel of agents on different models in T3 Code: each judges the problem independently, then they discuss it directly until they agree or stall, and the mediator reports the outcome without bias. | ❌ |
 | `pm-speak` | Explains a quoted passage or the previous message in under a minute, as if to a Product Manager on the way to a meeting. | ❌ |
 | `resurrect` | Resumes an inactive session with a short summary of what it was about, what is done, and what is left. | ✅ |
 | `sleep-deprived` | The model engages the user with shorter and simpler answers with a high signal-to-noise ratio. | ❌ |
